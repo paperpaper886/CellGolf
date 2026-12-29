@@ -1,22 +1,22 @@
-# ZeroCell
+# CellGolf
 
 Four kinds of cell nuclei, told apart in 192 bytes of Python. The weights are inside the file, and there is no neural network.
 
-**[Try it on real tissue](https://paperpaper886.github.io/ZeroCell/)**
+**[Try it on real tissue](https://paperpaper886.github.io/CellGolf/)**
 
-[`zerocell.py`](zerocell.py) defines `f(x)`. It takes a 64×64 RGB `uint8` NumPy array centred on a nucleus and returns 0 epithelial, 1 lymphocyte, 2 macrophage or 3 neutrophil.
+[`cellgolf.py`](cellgolf.py) defines `f(x)`. It takes a 64×64 RGB `uint8` NumPy array centred on a nucleus and returns 0 epithelial, 1 lymphocyte, 2 macrophage or 3 neutrophil.
 
 ## Run it
 
 ```bash
-git clone https://github.com/paperpaper886/ZeroCell && cd ZeroCell
+git clone https://github.com/paperpaper886/CellGolf && cd CellGolf
 pip install numpy pillow
 ```
 
 ```python
 import numpy as np
 from PIL import Image
-from zerocell import f
+from cellgolf import f
 
 tissue = np.array(Image.open("field-99.png").convert("RGB"))
 x, y = 144, 235                               # centre of one nucleus
@@ -37,7 +37,7 @@ The 100 weights take 76 bytes, because each row shares one byte with the next.
 
 Tested on 15,494 nuclei from 25 patients in MoNuSAC 2020. Training used 29,611 nuclei from 44 other patients.
 
-| | ZeroCell | Small CNN, mean of 3 seeds |
+| | CellGolf | Small CNN, mean of 3 seeds |
 |---|---:|---:|
 | Size | 192 B, code and weights | 225,448 B, weights only |
 | Macro F1 | 0.714 | 0.675 |
@@ -46,7 +46,7 @@ Tested on 15,494 nuclei from 25 patients in MoNuSAC 2020. Training used 29,611 n
 | Macrophage recall | 42.7% | 70.0% |
 | Neutrophil recall | 52.3% | 70.9% |
 
-ZeroCell's accuracy is 92.4%, carried mostly by the two common types.
+CellGolf's accuracy is 92.4%, carried mostly by the two common types.
 
 ## Limits
 

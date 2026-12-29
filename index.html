@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ZeroCell in 192 bytes</title>
+<title>CellGolf in 192 bytes</title>
 <meta name="claude:search" content="A showcase of a 192-byte Python program, weights included and no neural network, that sorts cell nuclei in H&E microscope images into four types. Visitors click nuclei on real tissue images to see the program's windows, colour statistics and scores computed in the browser, copy the full source, and light up each part of the code on a grid of 192 squares, and compare size against macro F1. Plain white page with black text and one violet accent. Also: code golf classifier, noNN demo, explainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Literata:opsz,wght@7..72,600&display=swap">
@@ -25,7 +25,7 @@ button:focus-visible,a:focus-visible,#stage:focus-visible{outline:2px solid var(
 .lead{display:flex;flex-direction:column;gap:18px;margin-bottom:clamp(28px,4vw,52px)}
 nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:14px 0;font-size:15px}
 nav strong{font:600 21px/1 Literata,serif;margin-right:auto}nav a{text-decoration:none;color:var(--dim);padding:10px 0}nav a:hover{color:var(--ink)}
-#hero{padding-top:0}
+#hero{padding-top:0}#code{overflow-x:clip}
 .top{display:flex;flex-direction:column;gap:18px;padding:clamp(20px,3.4vw,44px) 0 clamp(22px,2.8vw,36px)}
 .top p{font-size:clamp(17px,1.6vw,20px);max-width:none;text-wrap:balance}
 .view{display:flex;flex-wrap:wrap;align-items:stretch;gap:24px 40px}
@@ -51,6 +51,8 @@ nav strong{font:600 21px/1 Literata,serif;margin-right:auto}nav a{text-decoratio
 .num{display:block;font-size:clamp(38px,4.6vw,60px);margin-bottom:8px}
 .half{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:48px 72px;align-items:start}
 #plate{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));border:1px solid var(--line);border-width:1px 0 0 1px;font:400 clamp(13px,1.35vw,18px)/1 "IBM Plex Mono",ui-monospace,Menlo,monospace}
+#rings g{transform-box:fill-box;transform-origin:center}#play{min-width:86px}.r i{transform-origin:0 50%}
+#area rect{transform-box:fill-box;transform-origin:100% 100%}#chart.arm .pt{visibility:hidden}
 #plate span{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-width:0 1px 1px 0;transition:opacity .2s}
 #plate .p{background:var(--tint);color:var(--hot)}#plate .x{background:var(--hot)}
 #plate.f span{opacity:.22}#plate.f .h{opacity:1}
@@ -86,12 +88,12 @@ footer.band{padding-bottom:72px}footer .half{border-top:1px solid var(--ink);pad
 </head>
 <body>
 <section class="band" id="hero">
-<nav><strong>ZeroCell</strong><a href="#code">Program</a><a href="#scale">Size and score</a><a href="#rare">Weak spots</a><a href="#limits">Rules and limits</a><a href="https://github.com/paperpaper886/ZeroCell">Code on GitHub</a></nav>
+<nav><strong>CellGolf</strong><a href="#code">Program</a><a href="#scale">Size and score</a><a href="#rare">Weak spots</a><a href="#limits">Rules and limits</a><a href="https://github.com/paperpaper886/CellGolf">Code on GitHub</a></nav>
 <div class="top"><h1>Four kinds of cell nuclei, told apart in 192 bytes</h1><p>One line of Python with its weights inside and no neural network. This is real H&amp;E-stained tissue. Click any ring to see how the program decides.</p></div>
 <div class="view"><div id="stage" tabindex="0" role="application" aria-label="Tissue image. Use the left and right arrow keys to move between nuclei"><img id="img" alt="H&E-stained tissue with annotated nuclei ringed by predicted type" width="448" height="309"><svg id="rings" aria-hidden="true"></svg></div>
 <div id="side" aria-live="polite"></div></div>
 <div class="key" id="key"></div>
-<div class="under"><div class="row" id="tabs"></div><div class="row"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
+<div class="under"><div class="row" id="tabs"></div><div class="row"><button id="play" type="button">Play</button><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
 <p class="small"><span id="ran"></span>All three fields come from the test set and were picked by us, including one where it plainly fails. A red cross marks disagreement with the human label. Nuclei without a ring have no label among the four types.</p>
 </section>
 
@@ -185,6 +187,7 @@ function cropAt(im,w,h,cx,cy){ // mirror padding, centre at [32,32]
 const $=i=>document.getElementById(i),root=document.documentElement;
 const C=[['Epithelial','#6fb4f2'],['Lymphocyte','#ffffff'],['Macrophage','#efc75e'],['Neutrophil','#83d67c']];
 const name=k=>C[k][0];
+const calm=matchMedia('(prefers-reduced-motion: reduce)'),EASE='cubic-bezier(.2,.7,.2,1)';
 
 // --- tissue viewer. n = [x, y, human label, stored Python prediction]
 const F=[{"k":99,"w":448,"h":309,"n":[[132,67,0,0],[139,41,0,0],[157,13,0,0],[106,83,0,0],[74,94,0,0],[54,83,0,1],[15,147,0,0],[74,32,0,0],[36,126,0,0],[110,128,1,1],[185,219,1,1],[12,105,1,1],[408,167,1,1],[152,113,3,2],[408,51,3,3],[274,263,3,3],[103,160,3,3],[153,162,3,2],[244,103,2,0],[319,124,2,0],[216,160,2,0],[419,203,2,2],[350,36,2,2],[144,235,2,2],[217,204,2,0],[360,259,2,2],[327,230,2,3],[274,203,2,0]]},{"k":33,"w":783,"h":518,"n":[[218,55,0,0],[216,83,0,0],[272,52,0,0],[110,158,0,0],[160,199,0,0],[200,200,0,0],[144,151,0,0],[83,183,0,0],[241,126,0,0],[396,117,0,0],[378,58,0,0],[470,112,0,0],[442,65,0,0],[519,32,0,0],[536,56,0,0],[619,48,0,0],[699,99,0,0],[668,139,0,0],[474,156,0,0],[503,215,0,0],[547,199,0,0],[436,296,0,0],[479,240,0,0],[475,285,0,0],[555,312,0,0],[535,266,0,0],[505,298,0,0],[597,271,0,0],[634,315,0,0],[678,244,0,0],[649,280,0,0],[603,141,0,0],[690,277,0,0],[733,271,0,0],[708,333,0,0],[68,295,0,0],[23,279,0,0],[233,288,0,0],[177,344,0,0],[221,364,0,0],[162,444,0,0],[208,435,0,0],[296,394,0,0],[357,376,0,0],[369,416,0,0],[419,371,0,0],[473,349,0,0],[521,389,0,0],[569,405,0,0],[590,374,0,0],[600,338,0,0],[723,162,0,0],[734,211,0,0],[382,239,0,0],[361,173,0,0],[370,488,0,0],[431,480,0,0],[489,480,0,0],[514,436,0,0],[343,308,0,0],[298,242,0,0],[262,193,0,0],[61,249,0,0],[261,496,0,0],[560,467,0,0],[617,230,0,0],[635,178,1,0],[176,74,1,0]]},{"k":84,"w":583,"h":582,"n":[[123,270,0,0],[157,289,0,0],[163,259,0,0],[50,312,0,0],[17,58,0,0],[40,41,0,0],[167,150,0,0],[200,275,0,0],[184,329,0,0],[206,320,0,0],[143,385,0,0],[85,404,0,0],[67,375,0,0],[44,466,0,0],[45,503,0,0],[54,532,0,0],[114,491,0,0],[85,469,0,0],[202,426,0,0],[212,530,0,0],[194,552,0,0],[141,556,0,0],[244,508,0,0],[333,368,0,0],[333,409,0,0],[271,191,0,0],[513,501,0,0],[276,267,0,0],[285,229,0,0],[333,253,0,0],[325,214,0,0],[411,192,0,0],[382,212,0,0],[435,240,0,0],[224,132,0,1],[513,182,0,0],[512,207,0,1],[140,327,0,0],[324,127,0,1],[17,291,0,0],[569,557,0,0],[283,535,0,0],[564,452,0,0],[246,271,0,0],[304,251,0,0],[338,184,0,0],[181,126,0,0],[315,81,1,1],[263,139,1,1],[206,136,1,1],[282,133,1,1],[524,12,1,1],[246,151,3,0],[193,165,3,1],[93,113,2,0],[216,78,2,0],[410,115,2,2],[516,84,2,0],[374,498,2,0],[439,378,2,0],[496,338,2,0],[528,398,2,1],[501,441,2,0]]}];
@@ -192,16 +195,22 @@ const TAB=['All four types','Mostly epithelial','Macrophages mostly missed'];
 let fi=0,ni=0,px=null,turn=0;
 const cur=()=>F[fi];
 const res=i=>{const f=cur(),n=f.n[i];return px?classify(cropAt(px,f.w,f.h,n[0],n[1])):{k:n[3]}};
-function drawRings(){
+function drawRings(scan){
   const f=cur();$('rings').setAttribute('viewBox',`0 0 ${f.w} ${f.h}`);
   const cnt=[0,0,0,0],ok=[0,0,0,0];
   $('rings').innerHTML=f.n.map((n,i)=>{const k=f.r[i],r=f.w/448*11.5,on=i===ni;cnt[n[2]]++;if(k===n[2])ok[k]++;
     const c=`cx="${n[0]}" cy="${n[1]}" fill="none" vector-effect="non-scaling-stroke"`,q=r*.72,e=r*.26;
     const X=k===n[2]?'':[['#fff',5],['#b8394a',3]].map(([s,w])=>`<path d="M${n[0]+q-e} ${n[1]-q-e}l${2*e} ${2*e}m0 ${-2*e}l${-2*e} ${2*e}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
-    return `<circle ${c} r="${r}" stroke="#2b2738" stroke-width="${on?8:5}"/><circle ${c} r="${r}" stroke="${C[k][1]}" stroke-width="${on?5:2.6}"/>${on?`<rect x="${n[0]-32}" y="${n[1]-32}" width="64" height="64" fill="none" stroke="#2b2738" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`:''}${X}`}).join('');
+    return `<g><circle ${c} r="${r}" stroke="#2b2738" stroke-width="${on?8:5}"/><circle ${c} r="${r}" stroke="${C[k][1]}" stroke-width="${on?5:2.6}"/>${on?`<rect id="box" x="${n[0]-32}" y="${n[1]-32}" width="64" height="64" fill="none" stroke="#2b2738" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`:''}${X}</g>`}).join('');
+  if(scan&&!calm.matches){const T=1500,g=[...$('rings').children];
+    g.forEach((e,i)=>e.animate([{opacity:0,transform:'scale(1.9)'},{}],{duration:420,delay:f.n[i][0]/f.w*T,easing:EASE,fill:'backwards'}));
+    $('rings').insertAdjacentHTML('beforeend',`<path d="M0 0V${f.h}" stroke="#fff" stroke-width="3" vector-effect="non-scaling-stroke"/>`);
+    const l=$('rings').lastChild;l.animate([{transform:'none'},{transform:`translateX(${f.w}px)`}],{duration:T,fill:'both'}).finished.then(()=>l.remove(),()=>{})}
   $('key').innerHTML=C.map((c,k)=>`<span><i style="border-color:${c[1]}"></i>${name(k)} ${cnt[k]?`${ok[k]} of ${cnt[k]} right`:'none'}</span>`).join('');
 }
+let sideTurn=0;
 function drawSide(){
+  const my=++sideTurn,was=[...$('side').querySelectorAll('i')].map(e=>e.style.width),old=[...$('side').querySelectorAll('.w b')].map(e=>e.style.background);
   const f=cur(),n=f.n[ni],o=res(ni),k=o.k,good=k===n[2];
   let h=`<div class="crop"><canvas id="crop" width="256" height="256"></canvas><div><div class="verdict">Predicted: ${name(k)}</div><div>${good?'Matches the human label':`Human label: ${C[n[2]][0].toLowerCase()}`}</div><small>${`Nucleus ${ni+1} of ${f.n.length}`}</small></div></div>`;
   if(o.f){
@@ -210,13 +219,24 @@ function drawSide(){
     h+=`<div><div class="lab">Points behind the top score</div>`+o.s.map((s,q)=>`<div class="s${q===k?' on':''}"><span>${name(q)}</span><i style="width:${Math.max(1.5,(s-lo)/90)}%"></i><span>${q===k?'0':'−'+Math.round(mx-s)}</span></div>`).join('')+'</div>';
   }
   $('side').innerHTML=h;
-  const g=$('crop').getContext('2d'),S=4;
+  if(!calm.matches){$('side').querySelectorAll('i').forEach((e,i)=>e.animate([{width:was[i]||'0%'},{}],{duration:520,easing:EASE}));
+    $('side').querySelectorAll('.w b').forEach((e,i)=>e.animate([{background:old[i]||'#fff'},{}],{duration:520}))}
+  const g=$('crop').getContext('2d'),S=4;let base;
   if(px){const d=cropAt(px,f.w,f.h,n[0],n[1]),t=document.createElement('canvas');t.width=t.height=64;const q=t.getContext('2d'),I=q.createImageData(64,64);
-    for(let i=0;i<4096;i++){I.data.set([d[i*3],d[i*3+1],d[i*3+2],255],i*4)}q.putImageData(I,0,0);g.imageSmoothingQuality='high';g.drawImage(t,0,0,256,256)}
-  else g.drawImage($('img'),n[0]-32,n[1]-32,64,64,0,0,256,256);
-  for(const w of WIN)for(const[s,l]of[['#2b2738',6],['#fff',2.5]]){g.strokeStyle=s;g.lineWidth=l;g.strokeRect((32-w/2)*S+2,(32-w/2)*S+2,w*S-4,w*S-4)}
+    for(let i=0;i<4096;i++){I.data.set([d[i*3],d[i*3+1],d[i*3+2],255],i*4)}q.putImageData(I,0,0);g.imageSmoothingQuality='high';base=()=>g.drawImage(t,0,0,256,256)}
+  else base=()=>g.drawImage($('img'),n[0]-32,n[1]-32,64,64,0,0,256,256);
+  const paint=u=>{g.globalAlpha=1;base();WIN.forEach((w,j)=>{const p=Math.min(1,Math.max(0,(u-j*130)/340)),q=1-(1-p)**3,z=64+(w-64)*q;if(!p)return;g.globalAlpha=q;
+    for(const[s,l]of[['#2b2738',6],['#fff',2.5]]){g.strokeStyle=s;g.lineWidth=l;g.strokeRect((32-z/2)*S+2,(32-z/2)*S+2,z*S-4,z*S-4)}})};
+  if(calm.matches)return paint(1e4);
+  const t0=performance.now(),step=()=>{if(my!==sideTurn)return;const u=performance.now()-t0;paint(u);if(u<760)requestAnimationFrame(step)};step();
 }
-function pick(i){const n=cur().n.length;ni=(i+n)%n;drawRings();drawSide()}
+function pick(i){const f=cur(),n=f.n.length,a=f.n[ni];ni=(i+n)%n;const b=f.n[ni];drawRings();drawSide();
+  if(!calm.matches)$('box').animate([{transform:`translate(${a[0]-b[0]}px,${a[1]-b[1]}px)`},{transform:'none'}],{duration:480,easing:EASE})}
+// the tour steps through every nucleus once, and stops as soon as anyone takes over
+let tour=0,left=0,seen=false,touched=false;
+const play=on=>{clearInterval(tour);tour=0;if(on){left=cur().n.length;tour=setInterval(()=>{if(!seen||document.hidden)return;if(left--)pick(ni+1);else play(false)},2400)}
+  $('play').textContent=on?'Pause':'Play';$('play').setAttribute('aria-label',on?'Pause the tour of nuclei':'Play a tour of all nuclei');$('side').setAttribute('aria-live',on?'off':'polite')};
+const mine=()=>{touched=true;play(false)};
 async function show(i){
   const my=++turn,f=F[i],src=`field-${f.k}.png`;let url=src,data=null,bmp;
   try{const r=await fetch(src);if(!r.ok)throw 0;const b=await r.blob();url=URL.createObjectURL(b);bmp=await createImageBitmap(b,{colorSpaceConversion:'none'});
@@ -228,23 +248,24 @@ async function show(i){
   $('ran').innerHTML=px?(bad?`${bad} results in your browser differ from Python. `:`Your browser computed these ${f.n.length} results in ${ms<1?'under 1':Math.round(ms)} ms, and they match the Python version. `):'Pixels could not be read, so these are stored Python results. ';
   [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
   ni=f.start||0;if(!px)await $('img').decode().catch(()=>{});
-  drawRings();drawSide();
+  drawRings(true);drawSide();
 }
 F[0].start=23;F[2].start=F[2].n.findIndex(n=>n[2]===2&&n[3]!==2);
 $('tabs').innerHTML=TAB.map((t,i)=>`<button type="button" id="tab${i}" aria-pressed="${!i}">${t}</button>`).join('');
-TAB.forEach((_,i)=>$('tab'+i).onclick=()=>show(i));
+TAB.forEach((_,i)=>$('tab'+i).onclick=()=>{mine();show(i)});
 $('stage').onclick=e=>{const b=$('rings').getBoundingClientRect(),f=cur(),x=(e.clientX-b.left)/b.width*f.w,y=(e.clientY-b.top)/b.height*f.h;
-  let m=0,d=1e9;f.n.forEach((n,i)=>{const q=(n[0]-x)**2+(n[1]-y)**2;if(q<d){d=q;m=i}});pick(m)};
-$('stage').onkeydown=e=>{const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(s){e.preventDefault();pick(ni+s)}};
-$('prev').onclick=()=>pick(ni-1);$('next').onclick=()=>pick(ni+1);
-show(0);
+  let m=0,d=1e9;f.n.forEach((n,i)=>{const q=(n[0]-x)**2+(n[1]-y)**2;if(q<d){d=q;m=i}});mine();pick(m)};
+$('stage').onkeydown=e=>{const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(s){e.preventDefault();mine();pick(ni+s)}};
+$('prev').onclick=()=>{mine();pick(ni-1)};$('next').onclick=()=>{mine();pick(ni+1)};$('play').onclick=()=>{const on=!tour;mine();if(on){play(true);pick(ni+1)}};
+new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting},{threshold:.3}).observe($('stage'));
+play(false);show(0).then(()=>setTimeout(()=>{if(!touched&&!calm.matches)play(true)},1200));
 
 // --- copy buttons
 const line=$('src').textContent;
 const B64='Zj1sYW1iZGEgeDooc3VtKFtbYS5zdGQoKSxhLm1lYW4oKV1mb3IgaSBpbiBiJ0AzJiwnZm9yIGEgaW4geFstaTppLC1pOmldLlRdLFs2N10pQHR5cGUoeCkoMjUsJzRCJyxiJ2tBERQ0bWViR0c0PhwbRChODzQrSTAuPEU6R2FeO1VgV2J1d29wWntZWzxKMDdLQiskLiMYJWFBZk9gTFNVOFVHMRoXIQgOKi9TWEYnLDAsMykpLmFyZ21heCgp';
 const copy=(b,s)=>b.onclick=async()=>{const old=b.innerHTML;try{await navigator.clipboard.writeText(s);b.innerHTML='Copied'}catch{b.innerHTML='Copy failed, select it by hand'}setTimeout(()=>b.innerHTML=old,1600)};
 copy($('copy'),line);
-copy($('copyb'),`python3 -c "import base64;open('zerocell.py','wb').write(base64.b64decode('${B64}'))"`);
+copy($('copyb'),`python3 -c "import base64;open('cellgolf.py','wb').write(base64.b64decode('${B64}'))"`);
 
 // --- byte plate: cut the escaped source back into the 192 bytes it stands for
 const [pa,pb]=[line.indexOf("'4B',b'")+7,line.lastIndexOf("',0,3)")],tok=[];
@@ -279,14 +300,38 @@ function draw(){
   for(const v of[.4,.5,.6,.7])h+=`<path d="M${l} ${Y(v)}H${W-r}" stroke="var(--line)"/><text class="d" x="${l-8}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
   for(const[v,n]of[[30,'30'],[100,'100'],[1e3,'1 KB'],[1e4,'10 KB'],[1e5,'100 KB']])h+=`<path d="M${X(v)} ${H-b}v6" stroke="var(--dim)"/><text class="d" x="${X(v)}" y="${H-b+22}" text-anchor="middle">${n}</text>`;
   h+=`<text class="d" x="0" y="14">Macro F1</text><text class="d" x="${W-r}" y="${H-4}" text-anchor="end">size, log scale</text>`;
-  h+=P.filter(p=>p[0]!==192||p[1]!==.7135).map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="var(--soft)" fill-opacity=".75"/>`).join('');
-  h+=TAG.map(([v,f,n,a,dx,dy])=>`<circle cx="${X(v)}" cy="${Y(f)}" r="4.5" fill="var(--ink)"/><text x="${X(v)+dx}" y="${Y(f)+dy}" text-anchor="${a}">${n}</text>`).join('');
-  h+=`<path d="M${X(192)} ${Y(.7135)}H${X(225448)}" stroke="var(--hot)" stroke-dasharray="3 5"/>`;
-  h+=NN.map(([v,m,lo,hi,n])=>`<path d="M${X(v)} ${Y(lo)}V${Y(hi)}" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(v)}" cy="${Y(m)}" r="7" fill="var(--ink)"/><text x="${X(v)}" y="${Y(lo)+20}" text-anchor="middle" font-weight="600">${n}</text><text class="d" x="${X(v)}" y="${Y(lo)+38}" text-anchor="middle">${Math.round(v/1e3)} KB</text>`).join('');
-  h+=`<circle cx="${X(192)}" cy="${Y(.7135)}" r="8" fill="var(--hot)"/><text x="${X(192)+2}" y="${Y(.7135)-16}" style="fill:var(--hot);font-size:20px;font-weight:700">192 B</text>`;
+  h+=P.filter(p=>p[0]!==192||p[1]!==.7135).map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" class="pt" data-t="${X(p[0])/W*1100}" fill="var(--soft)" fill-opacity=".75"/>`).join('');
+  h+=TAG.map(([v,f,n,a,dx,dy])=>`<g class="pt" data-t="${X(v)/W*1100}"><circle cx="${X(v)}" cy="${Y(f)}" r="4.5" fill="var(--ink)"/><text x="${X(v)+dx}" y="${Y(f)+dy}" text-anchor="${a}">${n}</text></g>`).join('');
+  h+=`<path class="pt" data-t="1900" d="M${X(192)} ${Y(.7135)}H${X(225448)}" stroke="var(--hot)" stroke-dasharray="3 5"/>`;
+  h+=NN.map(([v,m,lo,hi,n])=>`<g class="pt" data-t="${X(v)/W*1100}"><path d="M${X(v)} ${Y(lo)}V${Y(hi)}" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(v)}" cy="${Y(m)}" r="7" fill="var(--ink)"/><text x="${X(v)}" y="${Y(lo)+20}" text-anchor="middle" font-weight="600">${n}</text><text class="d" x="${X(v)}" y="${Y(lo)+38}" text-anchor="middle">${Math.round(v/1e3)} KB</text></g>`).join('');
+  h+=`<g class="pt" data-t="1500"><circle cx="${X(192)}" cy="${Y(.7135)}" r="8" fill="var(--hot)"/><text x="${X(192)+2}" y="${Y(.7135)-16}" style="fill:var(--hot);font-size:20px;font-weight:700">192 B</text></g>`;
   s.innerHTML=h;
 }
 const ro=new ResizeObserver(draw);ro.observe($('chart'));draw();
+
+// --- motion on scroll. The page is already drawn in its finished state. Each effect holds its first frame until it comes into view
+if(!calm.matches){
+  const todo=new Map(),an=(e,k,o)=>{const a=e.animate(k,{duration:600,easing:EASE,fill:'backwards',...o});a.pause();return a};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&todo.has(e.target)){const go=todo.get(e.target);todo.delete(e.target);io.unobserve(e.target);go(true)}}),{rootMargin:'0px 0px -15% 0px'});
+  const enter=(el,as,then)=>{todo.set(el,live=>{as.forEach(a=>live?a.play():a.finish());if(then)then(live)});io.observe(el)};
+  const all=()=>{todo.forEach(go=>go(false));todo.clear()};addEventListener('beforeprint',all);calm.addEventListener('change',()=>{if(calm.matches){all();play(false)}});
+  const count=(e,from,to,put,delay=0)=>{const end=e.textContent,t0=performance.now()+delay,f=()=>{const p=Math.min(1,Math.max(0,(performance.now()-t0)/1000));e.textContent=p<1?put(from+(to-from)*(1-(1-p)**3)):end;if(p<1)requestAnimationFrame(f)};f()};
+  // key figures count up
+  document.querySelectorAll('.nums .num').forEach((e,i)=>{const [v,put]=[[192,x=>Math.round(x)+' B'],[92.4,x=>x.toFixed(1)+'%'],[.714,x=>x.toFixed(3)],[15494,x=>Math.round(x).toLocaleString('en-US')]][i];
+    enter(e.parentNode,[an(e,[{opacity:0},{}],{duration:250})],live=>live&&count(e,0,v,put))});
+  // the program writes itself, byte by byte
+  enter($('plate'),[...$('plate').children].map((e,i)=>an(e,[{color:'transparent',background:'#fff'},{color:'transparent',background:'#54468a',offset:.03},{}],{duration:460,delay:i*11,easing:'linear'})));
+  // neighbouring weight rows slide together until they share a byte
+  enter($('ov'),[...$('ov').children].filter(e=>e.tagName==='SPAN').flatMap(e=>{const i=[...$('ov').children].indexOf(e),r=Math.floor(i/10),o={duration:900,delay:350};
+    return[an(e,[{transform:`translateX(${(r-1)*100}%)`},{transform:'none'}],{...o,easing:'cubic-bezier(.6,0,.2,1)'}),...(e.className?[an(e,[{background:'#f4f2f7',color:'#1b1a1f'},{background:'#f4f2f7',color:'#1b1a1f',offset:.8},{}],{duration:1500,easing:'linear'})]:[])]}));
+  // the network's square grows from the size of the 192-byte one
+  const [big,,lab]=$('area').children;enter($('area'),[an(big,[{transform:'scale(.029)'},{transform:'none'}],{duration:1500,delay:300,easing:'cubic-bezier(.7,0,.2,1)'}),an(lab,[{opacity:0},{}],{delay:1500})]);
+  $('chart').classList.add('arm');enter($('chart'),[],live=>{$('chart').classList.remove('arm');if(live)$('chart').querySelectorAll('.pt').forEach(e=>e.animate([{opacity:0,transform:'translateY(14px)'},{}],{duration:500,delay:+e.dataset.t,easing:EASE,fill:'backwards'}))});
+  document.querySelectorAll('.r').forEach(e=>enter(e,[...e.querySelectorAll('i')].map((b,j)=>an(b,[{transform:'scaleX(0)'},{transform:'none'}],{duration:900,delay:j*120}))));
+  // five versions, each counting on from the size before it
+  const N=[0,515,173,207,197,192];document.querySelectorAll('.steps>div').forEach((e,i)=>{const s=e.querySelector('svg'),d=i*260,b=e.querySelector('.num');
+    enter(e,[an(s,[{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:900,delay:d,easing:`steps(${Math.ceil(N[i+1]/18)})`}),an(s.nextElementSibling,[{opacity:0},{}],{duration:300,delay:d})],live=>live&&count(b,N[i],N[i+1],x=>Math.round(x)+' B',d))});
+}
 }
 </script>
 </body>
