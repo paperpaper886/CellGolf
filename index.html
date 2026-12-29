@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ZeroCell in 192 bytes</title>
+<meta name="claude:search" content="A showcase of a 192-byte Python program, weights included and no neural network, that sorts cell nuclei in H&E microscope images into four types. Visitors click nuclei on real tissue images to see the program's windows, colour statistics and scores computed in the browser, copy the full source, and light up each part of the code on a grid of 192 squares, and compare size against macro F1. Plain white page with black text and one violet accent. Also: code golf classifier, noNN demo, explainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Literata:opsz,wght@7..72,600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#1b1a1f;--dim:#625f6b;--line:#dedce3;--tint:#f4f2f7;--hot:#54468a;--soft:#cbc8d3;--bad:#b8394a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;color-scheme:light;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{max-width:1280px;margin:0 auto;padding:clamp(56px,8vw,112px) clamp(16px,3.2vw,40px) 0}
+h1,h2,.num{font-family:Literata,serif;font-weight:600;line-height:1.12;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(36px,6.4vw,84px);text-wrap:balance}h2{font-size:clamp(28px,3.9vw,50px);text-wrap:balance}
+h3{font-size:17px;line-height:1.45;margin:0}
+p{margin:0;max-width:62ch;text-wrap:pretty}a{color:inherit;text-decoration-color:var(--soft);text-underline-offset:4px}a:hover{text-decoration-color:currentColor}
+small,.small{font-size:14px;color:var(--dim);line-height:1.6}
+button{font:inherit;font-size:15px;line-height:1.3;min-height:44px;padding:8px 18px;border:1px solid var(--soft);border-radius:2px;background:var(--bg);color:inherit;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,a:focus-visible,#stage:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.col{display:flex;flex-direction:column;gap:16px}
+.lead{display:flex;flex-direction:column;gap:18px;margin-bottom:clamp(28px,4vw,52px)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;padding:14px 0;font-size:15px}
+nav strong{font:600 21px/1 Literata,serif;margin-right:auto}nav a{text-decoration:none;color:var(--dim);padding:10px 0}nav a:hover{color:var(--ink)}
+#hero{padding-top:0}
+.top{display:flex;flex-direction:column;gap:18px;padding:clamp(20px,3.4vw,44px) 0 clamp(22px,2.8vw,36px)}
+.top p{font-size:clamp(17px,1.6vw,20px);max-width:none;text-wrap:balance}
+.view{display:flex;flex-wrap:wrap;align-items:stretch;gap:24px 40px}
+#stage{position:relative;flex:2 1 min(100%,540px);align-self:flex-start;cursor:crosshair;touch-action:manipulation}
+#stage img,#stage svg{display:block;width:100%;height:auto}#stage svg{position:absolute;inset:0;height:100%}
+#side{flex:1 1 300px;display:flex;flex-direction:column;gap:22px}
+.crop{display:flex;gap:18px;align-items:center}
+#crop{width:132px;height:132px;display:block;flex:none}
+.verdict{font:600 24px/1.25 Literata,serif;margin-bottom:4px}
+.lab{font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;margin-bottom:4px}
+.w,.s{display:grid;align-items:center;gap:10px;font-size:14px;line-height:1.5}
+.w{grid-template-columns:44px 34px repeat(3,minmax(0,1fr));margin-top:7px}
+.w i,.s i{display:block;height:6px;background:var(--soft)}.w b{height:18px;display:block}
+.s{grid-template-columns:6.4em minmax(0,1fr) 3.2em;margin-top:7px}.s.on i{background:var(--hot)}.s.on{font-weight:600}
+.s span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:6px 26px;margin-top:16px;font-size:15px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:50%;border:3px solid;box-shadow:0 0 0 1.5px #3a3646,inset 0 0 0 1px #3a3646;margin-right:9px;vertical-align:-2px}
+.under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:20px 0 16px}
+#tabs{gap:0 24px}#tabs button{border:0;border-bottom:2px solid transparent;padding:8px 0;color:var(--dim)}#tabs button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:600}
+#hero>.small{max-width:92ch}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:28px 40px}
+.nums>div{border-top:1px solid var(--ink);padding-top:16px}
+.num{display:block;font-size:clamp(38px,4.6vw,60px);margin-bottom:8px}
+.half{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:48px 72px;align-items:start}
+#plate{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));border:1px solid var(--line);border-width:1px 0 0 1px;font:400 clamp(13px,1.35vw,18px)/1 "IBM Plex Mono",ui-monospace,Menlo,monospace}
+#plate span{aspect-ratio:1;display:grid;place-items:center;border:1px solid var(--line);border-width:0 1px 1px 0;transition:opacity .2s}
+#plate .p{background:var(--tint);color:var(--hot)}#plate .x{background:var(--hot)}
+#plate.f span{opacity:.22}#plate.f .h{opacity:1}
+#parts{display:flex;flex-direction:column}
+#parts button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0;background:none;font-size:16px;line-height:1.6}
+#parts code{display:block;color:var(--hot);font-size:16px;margin-bottom:2px}
+#parts button[aria-pressed=true]{border-top-color:var(--hot);box-shadow:0 -1px 0 var(--hot)}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+#src{font-size:clamp(15px,1.5vw,18px);line-height:1.75;white-space:pre-wrap;word-break:break-all;background:var(--tint);padding:22px 24px}
+#src b{font-weight:400;color:var(--hot)}
+.take{display:flex;flex-direction:column;gap:16px;margin-top:clamp(36px,4vw,56px)}
+.trick{margin-top:clamp(40px,5vw,72px);align-items:center}
+.ov{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;font:15px/1 "IBM Plex Mono",monospace;text-align:center}
+.ov span{padding:13px 0;background:var(--tint)}.ov .x{background:var(--hot);color:#fff}
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px 64px;align-items:end}
+#area{display:block;width:100%;max-width:440px;height:auto}
+#area text{font-size:14px;fill:var(--dim)}
+#chart{display:block;width:100%;height:440px}#chart text{font-size:14px;fill:var(--ink)}#chart .d{fill:var(--dim)}
+.r{display:grid;grid-template-columns:6.4em minmax(0,1fr) 3.6em;gap:5px 12px;align-items:center;font-size:15px;line-height:1.4;border-top:1px solid var(--line);padding:14px 0}
+.r>span:first-child{grid-row:span 2;font-weight:600}.r i{display:block;height:10px;background:var(--soft)}.r i.m{background:var(--hot)}
+.r .v{text-align:right;font-variant-numeric:tabular-nums}.r .m+.v{font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:44px 40px}
+.steps svg{display:block;width:100%;max-width:252px;height:auto;margin-bottom:20px}
+ul{margin:0;padding:0;list-style:none}li{border-top:1px solid var(--line);padding:13px 0}
+pre.use{font:14px/1.7 "IBM Plex Mono",ui-monospace,Menlo,monospace;background:var(--tint);padding:18px 20px;overflow-x:auto;margin:0}
+footer.band{padding-bottom:72px}footer .half{border-top:1px solid var(--ink);padding-top:28px}
+@media(max-width:820px){nav a:not(:last-child){display:none}}
+@media(max-width:600px){.nums{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 20px}.steps svg{max-width:200px}#chart{height:380px}.s,.r{grid-template-columns:6.2em minmax(0,1fr) 3.4em}#src{padding:16px}}
+@media(prefers-reduced-motion:reduce){#plate span{transition:none}}
+</style>
+</head>
+<body>
+<section class="band" id="hero">
+<nav><strong>ZeroCell</strong><a href="#code">Program</a><a href="#scale">Size and score</a><a href="#rare">Weak spots</a><a href="#limits">Rules and limits</a><a href="https://github.com/paperpaper886/ZeroCell">Code on GitHub</a></nav>
+<div class="top"><h1>Four kinds of cell nuclei, told apart in 192 bytes</h1><p>One line of Python with its weights inside and no neural network. This is real H&amp;E-stained tissue. Click any ring to see how the program decides.</p></div>
+<div class="view"><div id="stage" tabindex="0" role="application" aria-label="Tissue image. Use the left and right arrow keys to move between nuclei"><img id="img" alt="H&E-stained tissue with annotated nuclei ringed by predicted type" width="448" height="309"><svg id="rings" aria-hidden="true"></svg></div>
+<div id="side" aria-live="polite"></div></div>
+<div class="key" id="key"></div>
+<div class="under"><div class="row" id="tabs"></div><div class="row"><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></div></div>
+<p class="small"><span id="ran"></span>All three fields come from the test set and were picked by us, including one where it plainly fails. A red cross marks disagreement with the human label. Nuclei without a ring have no label among the four types.</p>
+</section>
+
+<section class="band">
+<div class="nums">
+<div><strong class="num">192 B</strong>file size, code plus weights</div>
+<div><strong class="num">92.4%</strong>accuracy, carried mostly by the two common types</div>
+<div><strong class="num">0.714</strong>macro F1, all four types weighted equally</div>
+<div><strong class="num">15,494</strong>test nuclei from 25 patients</div>
+</div>
+</section>
+
+<section class="band" id="code">
+<div class="lead"><h2>The whole program, one square per byte</h2>
+<p>16 columns by 12 rows make 192 squares. The 76 pale violet ones are weights, and solid ones are the 10 unprintable bytes. Click any part of the code to see which squares it takes.</p></div>
+<div class="half">
+<div id="plate" role="img" aria-label="The 192 bytes of the program in a grid of 16 columns and 12 rows"></div>
+<div id="parts"><button type="button" id="part0" aria-pressed="false"><code>b'@3&amp;,'</code>The four character codes set four centred windows, 64, 38, 12 and 24 pixels wide.</button><button type="button" id="part1" aria-pressed="false"><code>a.std(),a.mean()</code>Each window gives the standard deviation and mean of red, green and blue. That makes 24 numbers.</button><button type="button" id="part2" aria-pressed="false"><code>@…(25,'4B',…)</code>Those 24 numbers plus a constant 67 multiply a 25×4 weight table, giving one score per type.</button><button type="button" id="part3" aria-pressed="false"><code>.argmax()</code>The highest score wins. 0 to 3 mean epithelial, lymphocyte, macrophage and neutrophil.</button></div>
+</div>
+<div class="take"><h3>It fits in one tweet</h3><div id="src" class="mono">f=lambda x:(sum([[a.std(),a.mean()]for i in b'@3&amp;,'for a in x[-i:i,-i:i].T],[67])@type(x)(25,'4B',b'<b>kA\21\0244mebGG4&gt;\34\33D(N\0174+I0.&lt;E:Ga^;U`WbuwopZ{Y[&lt;J07KB+$.#\30%aAfO`LSU8UG1\32\27!\10\16*/SXF</b>',0,3)).argmax()</div>
+<div class="row"><button id="copy" type="button">Copy these 214 characters</button><button id="copyb" type="button">Copy a command that writes the 192 B file</button></div>
+<p class="small">The file holds 10 unprintable bytes, written here as escapes, which makes 214 characters. Both parse to the same program.</p></div>
+<div class="half trick"><div class="col" style="gap:10px"><h3>100 weights in 76 bytes</h3><p>Each row reads 4 bytes, and the next row starts only 3 bytes later, so the last weight of one row is the first of the next. Adding the same number to a whole row never changes which type wins, and that freedom is used to make neighbouring rows meet.</p></div>
+<div class="ov" id="ov"></div></div>
+</section>
+
+<section class="band" id="scale">
+<div class="lead"><h2>Over a thousand times smaller, and level on macro F1</h2></div>
+<div class="scale">
+<div class="col"><svg id="area" viewBox="0 0 420 372" role="img" aria-label="Two squares drawn to scale: 225,448 bytes of CNN weights and the 192-byte program"><rect y="0" width="342.7" height="342.7" fill="#f4f2f7"/><rect x="356" y="332.7" width="10" height="10" fill="#54468a"/><text x="16" y="30">CNN weights, 225,448 B</text><text x="374" y="342.7" style="fill:#54468a;font-weight:600">192 B</text></svg>
+<p class="small">The areas of the two squares are proportional to their bytes.</p></div>
+<div><svg id="chart" role="img" aria-label="File size in bytes on a log scale against macro F1"></svg></div>
+</div>
+<div class="half" style="margin-top:32px"><p>Every dot is a working classifier scored on the same test nuclei. Vertical bars span three random seeds of one network. The 192 B program sits 0.039 above the CNN average, but resampling patients gives a 95% interval of −0.061 to +0.101 for that gap, which includes zero.</p><p class="small">The CNN has three convolutional layers and was trained from scratch on the same training nuclei. Sizes for the CNN and MLP count 32-bit float weights only, without code. All other dots count code and weights.</p></div>
+</section>
+
+<section class="band" id="rare">
+<div class="lead"><h2>It misses about half of the two rare types</h2><p>Macrophages and neutrophils make up only 3.1% of the test set, so overall accuracy barely shows this weakness. The CNN finds more of them, at the cost of many false macrophage calls.</p></div>
+<div class="half"><div><h3>Share of true cells found (recall)</h3><div style="margin-top:14px" id="rec"></div></div><div><h3>Share of calls that are right (precision)</h3><div style="margin-top:14px" id="pre"></div></div></div>
+<p class="small" style="margin-top:20px">Top bar: the 192 B program. Bottom bar: CNN average over three seeds. The test set has 7,211 epithelial, 7,804 lymphocyte, 307 macrophage and 172 neutrophil nuclei.</p>
+</section>
+
+<section class="band">
+<div class="lead"><h2>From 252 bytes down to 192</h2></div>
+<div class="steps"><div><svg data-n="252" viewBox="0 0 252 196" aria-hidden="true"></svg><strong class="num" style="font-size:36px">252 B</strong><p style="font-size:16px">A logistic regression was fitted on 29,611 training nuclei. GPT-6.3 Astra and Gemini Carbon then got 20 sessions each to improve the scoring formula within 256 bytes. This one is Astra's answer to round 5.</p></div><div><svg data-n="197" viewBox="0 0 252 196" aria-hidden="true"></svg><strong class="num" style="font-size:36px">197 B</strong><p style="font-size:16px">Neighbouring weight rows share a byte, and the colour correction folds into the table. Predictions on all 45,105 training and test nuclei stayed the same.</p></div><div><svg data-n="192" viewBox="0 0 252 196" aria-hidden="true"></svg><strong class="num" style="font-size:36px">192 B</strong><p style="font-size:16px">Two constant terms were merged into one, approximately. 14 training predictions and 4 test predictions changed.</p></div></div>
+</section>
+
+<section class="band" id="limits">
+<div class="lead"><h2>What counts, and what this can&#39;t tell you</h2></div>
+<div class="half">
+<div class="col"><h3>How far to trust the result</h3><ul><li>Training used 44 patients and testing used 25 others, with no overlap.</li><li>These test nuclei were reused over many rounds. Models were chosen with test scores in view, and the contest prompts quoted earlier scores, so the numbers may run high.</li><li>There are only 25 patients. Resampling them gives a 95% interval of 0.637 to 0.781 for macro F1.</li><li>Human annotations supply each nucleus position. The program only sorts them and cannot find cells.</li><li>For research and learning only, not for diagnosis.</li></ul></div>
+<div class="col"><h3>Counting bytes</h3><ul><li>Counted: the whole Python source, including every weight.</li><li>Not counted: Python, NumPy, image loading, finding the nuclei and the four type names. The input must already be a NumPy array.</li></ul>
+<h3 style="margin-top:20px">Run it yourself</h3><pre class="use" tabindex="0"><code>import numpy as np
+from PIL import Image
+f=...  # the line above
+x=np.array(Image.open('cell.png').convert('RGB'))
+print(f(x))  # 64×64 RGB uint8</code></pre><p class="small">Put the rounded centre of the nucleus mask at [32, 32] and mirror-pad past the edge. Other stains, scanners and magnifications are untested.</p></div>
+</div>
+</section>
+
+<footer class="band"><div class="half">
+<div class="col" style="gap:8px"><h3>Data and licence</h3><p class="small">Images come from TCGA and labels from <a href="https://monusac-2020.grand-challenge.org/Data/">MoNuSAC 2020</a> (Verma et al., <a href="https://doi.org/10.1109/TMI.2021.3085712">IEEE TMI 2021</a>), in the <a href="https://huggingface.co/datasets/RationAI/MoNuSAC">RationAI edition</a>. Tissue images here are ringed and cropped, and shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>: credit required, no commercial use.</p></div>
+<div class="col" style="gap:8px"><h3>Related work</h3><p class="small">Miles Cranmer's <a href="https://x.com/MilesCranmer/status/2137236204248764563">154-byte MNIST classifier</a> and Jiayi Weng's <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>. Tasks and counting rules differ, so the byte counts are not directly comparable.</p></div>
+</div></footer>
+
+<script id="model">
+// Port of the 192-byte program. WB is its weight string, byte for byte.
+const WB=Uint8Array.from([107,65,17,20,52,109,101,98,71,71,52,62,28,27,68,40,78,15,52,43,73,48,46,60,69,58,71,97,94,59,85,96,87,98,117,119,111,112,90,123,89,91,60,74,48,55,75,66,43,36,46,35,24,37,97,65,102,79,96,76,83,85,56,85,71,49,26,23,33,8,14,42,47,83,88,70]), WIN=[64,38,12,24];
+const NC=4;
+function classify(px){ // px: 64*64*3 RGB values
+  const f=[67]; // sum(..., [67]) puts the constant first
+  for(const w of WIN){const a=32-w/2,b=32+w/2,n=w*w;
+    for(let c=0;c<3;c++){let s=0,q=0;
+      for(let y=a;y<b;y++)for(let x=a;x<b;x++)s+=px[(y*64+x)*3+c];
+      const m=s/n;
+      for(let y=a;y<b;y++)for(let x=a;x<b;x++){const d=px[(y*64+x)*3+c]-m;q+=d*d}
+      f.push(Math.sqrt(q/n),m)}}
+  const s=[0,0,0,0];
+  f.forEach((v,r)=>{for(let k=0;k<NC;k++)s[k]+=v*WB[r*3+k]});
+  return {f,s,k:s.indexOf(Math.max(...s))};
+}
+function cropAt(im,w,h,cx,cy){ // mirror padding, centre at [32,32]
+  const o=new Uint8Array(64*64*3),m=(v,n)=>v<0?-v:v>=n?2*n-2-v:v;
+  for(let y=0;y<64;y++)for(let x=0;x<64;x++){const p=(m(cy-32+y,h)*w+m(cx-32+x,w))*4;
+    for(let c=0;c<3;c++)o[(y*64+x)*3+c]=im[p+c]}
+  return o;
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const C=[['Epithelial','#6fb4f2'],['Lymphocyte','#ffffff'],['Macrophage','#efc75e'],['Neutrophil','#83d67c']];
+const name=k=>C[k][0];
+
+// --- tissue viewer. n = [x, y, human label, stored Python prediction]
+const F=[{"k":99,"w":448,"h":309,"n":[[132,67,0,0],[139,41,0,0],[157,13,0,0],[106,83,0,0],[74,94,0,0],[54,83,0,1],[15,147,0,0],[74,32,0,0],[36,126,0,0],[110,128,1,1],[185,219,1,1],[12,105,1,1],[408,167,1,1],[152,113,3,2],[408,51,3,3],[274,263,3,3],[103,160,3,3],[153,162,3,2],[244,103,2,0],[319,124,2,0],[216,160,2,0],[419,203,2,2],[350,36,2,2],[144,235,2,2],[217,204,2,0],[360,259,2,2],[327,230,2,3],[274,203,2,0]]},{"k":33,"w":783,"h":518,"n":[[218,55,0,0],[216,83,0,0],[272,52,0,0],[110,158,0,0],[160,199,0,0],[200,200,0,0],[144,151,0,0],[83,183,0,0],[241,126,0,0],[396,117,0,0],[378,58,0,0],[470,112,0,0],[442,65,0,0],[519,32,0,0],[536,56,0,0],[619,48,0,0],[699,99,0,0],[668,139,0,0],[474,156,0,0],[503,215,0,0],[547,199,0,0],[436,296,0,0],[479,240,0,0],[475,285,0,0],[555,312,0,0],[535,266,0,0],[505,298,0,0],[597,271,0,0],[634,315,0,0],[678,244,0,0],[649,280,0,0],[603,141,0,0],[690,277,0,0],[733,271,0,0],[708,333,0,0],[68,295,0,0],[23,279,0,0],[233,288,0,0],[177,344,0,0],[221,364,0,0],[162,444,0,0],[208,435,0,0],[296,394,0,0],[357,376,0,0],[369,416,0,0],[419,371,0,0],[473,349,0,0],[521,389,0,0],[569,405,0,0],[590,374,0,0],[600,338,0,0],[723,162,0,0],[734,211,0,0],[382,239,0,0],[361,173,0,0],[370,488,0,0],[431,480,0,0],[489,480,0,0],[514,436,0,0],[343,308,0,0],[298,242,0,0],[262,193,0,0],[61,249,0,0],[261,496,0,0],[560,467,0,0],[617,230,0,0],[635,178,1,0],[176,74,1,0]]},{"k":84,"w":583,"h":582,"n":[[123,270,0,0],[157,289,0,0],[163,259,0,0],[50,312,0,0],[17,58,0,0],[40,41,0,0],[167,150,0,0],[200,275,0,0],[184,329,0,0],[206,320,0,0],[143,385,0,0],[85,404,0,0],[67,375,0,0],[44,466,0,0],[45,503,0,0],[54,532,0,0],[114,491,0,0],[85,469,0,0],[202,426,0,0],[212,530,0,0],[194,552,0,0],[141,556,0,0],[244,508,0,0],[333,368,0,0],[333,409,0,0],[271,191,0,0],[513,501,0,0],[276,267,0,0],[285,229,0,0],[333,253,0,0],[325,214,0,0],[411,192,0,0],[382,212,0,0],[435,240,0,0],[224,132,0,1],[513,182,0,0],[512,207,0,1],[140,327,0,0],[324,127,0,1],[17,291,0,0],[569,557,0,0],[283,535,0,0],[564,452,0,0],[246,271,0,0],[304,251,0,0],[338,184,0,0],[181,126,0,0],[315,81,1,1],[263,139,1,1],[206,136,1,1],[282,133,1,1],[524,12,1,1],[246,151,3,0],[193,165,3,1],[93,113,2,0],[216,78,2,0],[410,115,2,2],[516,84,2,0],[374,498,2,0],[439,378,2,0],[496,338,2,0],[528,398,2,1],[501,441,2,0]]}];
+const TAB=['All four types','Mostly epithelial','Macrophages mostly missed'];
+let fi=0,ni=0,px=null,turn=0;
+const cur=()=>F[fi];
+const res=i=>{const f=cur(),n=f.n[i];return px?classify(cropAt(px,f.w,f.h,n[0],n[1])):{k:n[3]}};
+function drawRings(){
+  const f=cur();$('rings').setAttribute('viewBox',`0 0 ${f.w} ${f.h}`);
+  const cnt=[0,0,0,0],ok=[0,0,0,0];
+  $('rings').innerHTML=f.n.map((n,i)=>{const k=f.r[i],r=f.w/448*11.5,on=i===ni;cnt[n[2]]++;if(k===n[2])ok[k]++;
+    const c=`cx="${n[0]}" cy="${n[1]}" fill="none" vector-effect="non-scaling-stroke"`,q=r*.72,e=r*.26;
+    const X=k===n[2]?'':[['#fff',5],['#b8394a',3]].map(([s,w])=>`<path d="M${n[0]+q-e} ${n[1]-q-e}l${2*e} ${2*e}m0 ${-2*e}l${-2*e} ${2*e}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('');
+    return `<circle ${c} r="${r}" stroke="#2b2738" stroke-width="${on?8:5}"/><circle ${c} r="${r}" stroke="${C[k][1]}" stroke-width="${on?5:2.6}"/>${on?`<rect x="${n[0]-32}" y="${n[1]-32}" width="64" height="64" fill="none" stroke="#2b2738" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`:''}${X}`}).join('');
+  $('key').innerHTML=C.map((c,k)=>`<span><i style="border-color:${c[1]}"></i>${name(k)} ${cnt[k]?`${ok[k]} of ${cnt[k]} right`:'none'}</span>`).join('');
+}
+function drawSide(){
+  const f=cur(),n=f.n[ni],o=res(ni),k=o.k,good=k===n[2];
+  let h=`<div class="crop"><canvas id="crop" width="256" height="256"></canvas><div><div class="verdict">Predicted: ${name(k)}</div><div>${good?'Matches the human label':`Human label: ${C[n[2]][0].toLowerCase()}`}</div><small>${`Nucleus ${ni+1} of ${f.n.length}`}</small></div></div>`;
+  if(o.f){
+    h+=`<div><div class="lab">Mean colour per window, and spread of red, green, blue</div>`+WIN.map((w,j)=>{const v=o.f.slice(j*6+1,j*6+7);return `<div class="w"><span>${w} px</span><b style="background:rgb(${[1,3,5].map(q=>Math.round(v[q]))})"></b>${[0,2,4].map(q=>`<i style="width:${Math.min(100,v[q]/70*100)}%"></i>`).join('')}</div>`}).join('')+'</div>';
+    const mx=Math.max(...o.s),lo=mx-9000;
+    h+=`<div><div class="lab">Points behind the top score</div>`+o.s.map((s,q)=>`<div class="s${q===k?' on':''}"><span>${name(q)}</span><i style="width:${Math.max(1.5,(s-lo)/90)}%"></i><span>${q===k?'0':'−'+Math.round(mx-s)}</span></div>`).join('')+'</div>';
+  }
+  $('side').innerHTML=h;
+  const g=$('crop').getContext('2d'),S=4;
+  if(px){const d=cropAt(px,f.w,f.h,n[0],n[1]),t=document.createElement('canvas');t.width=t.height=64;const q=t.getContext('2d'),I=q.createImageData(64,64);
+    for(let i=0;i<4096;i++){I.data.set([d[i*3],d[i*3+1],d[i*3+2],255],i*4)}q.putImageData(I,0,0);g.imageSmoothingQuality='high';g.drawImage(t,0,0,256,256)}
+  else g.drawImage($('img'),n[0]-32,n[1]-32,64,64,0,0,256,256);
+  for(const w of WIN)for(const[s,l]of[['#2b2738',6],['#fff',2.5]]){g.strokeStyle=s;g.lineWidth=l;g.strokeRect((32-w/2)*S+2,(32-w/2)*S+2,w*S-4,w*S-4)}
+}
+function pick(i){const n=cur().n.length;ni=(i+n)%n;drawRings();drawSide()}
+async function show(i){
+  const my=++turn,f=F[i],src=`field-${f.k}.png`;let url=src,data=null,bmp;
+  try{const r=await fetch(src);if(!r.ok)throw 0;const b=await r.blob();url=URL.createObjectURL(b);bmp=await createImageBitmap(b,{colorSpaceConversion:'none'});
+    const c=document.createElement('canvas');c.width=f.w;c.height=f.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0);data=g.getImageData(0,0,f.w,f.h).data}catch{}
+  if(my!==turn)return;
+  fi=i;px=data;$('img').width=f.w;$('img').height=f.h;$('img').src=url;
+  const t0=performance.now();f.r=f.n.map((n,j)=>res(j).k);const ms=performance.now()-t0;
+  const bad=f.r.filter((k,j)=>k!==f.n[j][3]).length;
+  $('ran').innerHTML=px?(bad?`${bad} results in your browser differ from Python. `:`Your browser computed these ${f.n.length} results in ${ms<1?'under 1':Math.round(ms)} ms, and they match the Python version. `):'Pixels could not be read, so these are stored Python results. ';
+  [...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  ni=f.start||0;if(!px)await $('img').decode().catch(()=>{});
+  drawRings();drawSide();
+}
+F[0].start=23;F[2].start=F[2].n.findIndex(n=>n[2]===2&&n[3]!==2);
+$('tabs').innerHTML=TAB.map((t,i)=>`<button type="button" id="tab${i}" aria-pressed="${!i}">${t}</button>`).join('');
+TAB.forEach((_,i)=>$('tab'+i).onclick=()=>show(i));
+$('stage').onclick=e=>{const b=$('rings').getBoundingClientRect(),f=cur(),x=(e.clientX-b.left)/b.width*f.w,y=(e.clientY-b.top)/b.height*f.h;
+  let m=0,d=1e9;f.n.forEach((n,i)=>{const q=(n[0]-x)**2+(n[1]-y)**2;if(q<d){d=q;m=i}});pick(m)};
+$('stage').onkeydown=e=>{const s={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(s){e.preventDefault();pick(ni+s)}};
+$('prev').onclick=()=>pick(ni-1);$('next').onclick=()=>pick(ni+1);
+show(0);
+
+// --- copy buttons
+const line=$('src').textContent;
+const B64='Zj1sYW1iZGEgeDooc3VtKFtbYS5zdGQoKSxhLm1lYW4oKV1mb3IgaSBpbiBiJ0AzJiwnZm9yIGEgaW4geFstaTppLC1pOmldLlRdLFs2N10pQHR5cGUoeCkoMjUsJzRCJyxiJ2tBERQ0bWViR0c0PhwbRChODzQrSTAuPEU6R2FeO1VgV2J1d29wWntZWzxKMDdLQiskLiMYJWFBZk9gTFNVOFVHMRoXIQgOKi9TWEYnLDAsMykpLmFyZ21heCgp';
+const copy=(b,s)=>b.onclick=async()=>{const old=b.innerHTML;try{await navigator.clipboard.writeText(s);b.innerHTML='Copied'}catch{b.innerHTML='Copy failed, select it by hand'}setTimeout(()=>b.innerHTML=old,1600)};
+copy($('copy'),line);
+copy($('copyb'),`python3 -c "import base64;open('zerocell.py','wb').write(base64.b64decode('${B64}'))"`);
+
+// --- byte plate: cut the escaped source back into the 192 bytes it stands for
+const [pa,pb]=[line.indexOf("'4B',b'")+7,line.lastIndexOf("',0,3)")],tok=[];
+for(let i=0;i<line.length;){const n=line[i]==='\\'&&i>=pa&&i<pb?line.slice(i).match(/^\\([0-7]{1,3}|.)/)[0].length:1;tok.push([line.slice(i,i+n),i,i>=pa&&i<pb]);i+=n}
+$('plate').innerHTML=tok.map(([s,,p])=>`<span class="${p?'p':''}${s.length>1?' x':''}"></span>`).join('');
+[...$('plate').children].forEach((e,i)=>{if(tok[i][0].length===1)e.textContent=tok[i][0]});
+const span=s=>{const i=line.indexOf(s);return[[i,i+s.length]]};
+const PART=[span("b'@3&,'"),span('a.std(),a.mean()'),[[line.indexOf('@type'),line.lastIndexOf(').argmax')]],span('.argmax()')];
+let part=-1;
+PART.forEach((q,k)=>$('part'+k).onclick=()=>{part=part===k?-1:k;$('plate').classList.toggle('f',part>=0);
+  [...$('plate').children].forEach((e,i)=>e.classList.toggle('h',part>=0&&q.some(([a,b])=>tok[i][1]>=a&&tok[i][1]<b)));
+  PART.forEach((_,j)=>$('part'+j).setAttribute('aria-pressed',j===part))});
+document.querySelectorAll('svg[data-n]').forEach(s=>{const n=+s.dataset.n,c=n===192?'var(--hot)':'var(--soft)';
+  s.innerHTML=[...Array(n)].map((_,i)=>`<rect x="${i%18*14}" y="${Math.floor(i/18)*14}" width="12" height="12" fill="${c}"/>`).join('')});
+
+// --- shared-byte diagram: first three rows of weights
+$('ov').innerHTML=[0,1,2].map(r=>[...Array(10)].map((_,i)=>{const on=i>=r*3&&i<=r*3+3;return on?`<span class="${(i===r*3&&r)||(i===r*3+3&&r<2)?'x':''}">${WB[i]}</span>`:'<em></em>'}).join('')).join('');
+
+// --- recall and precision, percent: [192 B, CNN mean of three seeds]
+const bars=(id,d)=>$(id).innerHTML=d.map((v,k)=>`<div class="r"><span>${name(k)}</span>${v.map((p,j)=>`<i class="${j?'':'m'}" style="width:${p}%"></i><span class="v">${p.toFixed(1)}%</span>`).join('')}</div>`).join('');
+bars('rec',[[95.1, 87.8], [92.7, 91.9], [42.7, 70.0], [52.3, 70.9]]);
+bars('pre',[[91.8, 96.7], [95.3, 95.2], [51.0, 19.7], [50.9, 44.2]]);
+
+// --- size against macro F1
+const P=[[28,0.4085],[35,0.4311],[37,0.4346],[38,0.3605],[39,0.4376],[39,0.4443],[40,0.4599],[45,0.5143],[48,0.4379],[48,0.4673],[55,0.4418],[58,0.5155],[64,0.4821],[64,0.4843],[68,0.4847],[70,0.4942],[79,0.5895],[81,0.4787],[84,0.4186],[85,0.5135],[86,0.5678],[86,0.6218],[100,0.5183],[115,0.5572],[120,0.5562],[132,0.5855],[132,0.5899],[133,0.6231],[145,0.6629],[145,0.6672],[145,0.6773],[149,0.5855],[149,0.5991],[152,0.6813],[158,0.693],[165,0.6918],[168,0.6695],[168,0.6792],[168,0.6925],[173,0.5816],[173,0.6759],[180,0.5568],[180,0.5816],[180,0.6338],[181,0.687],[182,0.6328],[192,0.7135],[206,0.6847],[219,0.6826],[219,0.6863],[225,0.7152],[236,0.6927],[238,0.7099],[241,0.6854],[243,0.6757],[243,0.6917],[245,0.6986],[246,0.6797],[246,0.705],[246,0.7053],[249,0.6743],[250,0.6971],[252,0.6852],[252,0.6876],[252,0.7128],[253,0.704],[254,0.6902],[254,0.697],[254,0.6971],[254,0.7077],[255,0.6813],[255,0.6823],[255,0.6844],[255,0.6875],[255,0.6905],[255,0.7014],[255,0.7036],[255,0.7053],[255,0.7081],[255,0.7117],[256,0.675],[256,0.6823],[256,0.6833],[256,0.69],[256,0.6922],[256,0.6979],[256,0.6998],[256,0.7007],[256,0.7167],[359,0.6208],[373,0.6208]];
+const NN=[[21096,.6196,.6063,.6460,'MLP'],[225448,.6745,.6474,.7049,'CNN']];
+const TAG=[[28,.4085,'28 B','start',-5,21],[45,.5143,'45 B','end',-9,-3],[86,.6218,'86 B','end',-9,-6],[158,.6930,'158 B','end',-9,-4]];
+function draw(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const l=40,r=W<600?34:60,t=34,b=48,lx=Math.log10(20),hx=Math.log10(4e5),X=v=>l+(Math.log10(v)-lx)/(hx-lx)*(W-l-r),Y=v=>t+(.75-v)/.4*(H-t-b);
+  let h='';
+  for(const v of[.4,.5,.6,.7])h+=`<path d="M${l} ${Y(v)}H${W-r}" stroke="var(--line)"/><text class="d" x="${l-8}" y="${Y(v)+5}" text-anchor="end">${v}</text>`;
+  for(const[v,n]of[[30,'30'],[100,'100'],[1e3,'1 KB'],[1e4,'10 KB'],[1e5,'100 KB']])h+=`<path d="M${X(v)} ${H-b}v6" stroke="var(--dim)"/><text class="d" x="${X(v)}" y="${H-b+22}" text-anchor="middle">${n}</text>`;
+  h+=`<text class="d" x="0" y="14">Macro F1</text><text class="d" x="${W-r}" y="${H-4}" text-anchor="end">size, log scale</text>`;
+  h+=P.filter(p=>p[0]!==192||p[1]!==.7135).map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="var(--soft)" fill-opacity=".75"/>`).join('');
+  h+=TAG.map(([v,f,n,a,dx,dy])=>`<circle cx="${X(v)}" cy="${Y(f)}" r="4.5" fill="var(--ink)"/><text x="${X(v)+dx}" y="${Y(f)+dy}" text-anchor="${a}">${n}</text>`).join('');
+  h+=`<path d="M${X(192)} ${Y(.7135)}H${X(225448)}" stroke="var(--hot)" stroke-dasharray="3 5"/>`;
+  h+=NN.map(([v,m,lo,hi,n])=>`<path d="M${X(v)} ${Y(lo)}V${Y(hi)}" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(v)}" cy="${Y(m)}" r="7" fill="var(--ink)"/><text x="${X(v)}" y="${Y(lo)+20}" text-anchor="middle" font-weight="600">${n}</text><text class="d" x="${X(v)}" y="${Y(lo)+38}" text-anchor="middle">${Math.round(v/1e3)} KB</text>`).join('');
+  h+=`<circle cx="${X(192)}" cy="${Y(.7135)}" r="8" fill="var(--hot)"/><text x="${X(192)+2}" y="${Y(.7135)-16}" style="fill:var(--hot);font-size:20px;font-weight:700">192 B</text>`;
+  s.innerHTML=h;
+}
+const ro=new ResizeObserver(draw);ro.observe($('chart'));draw();
+}
+</script>
+</body>
+</html>

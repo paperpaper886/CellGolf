@@ -1,0 +1,1 @@
+f=lambda x:(sum([[a.std(),a.mean()]for i in b'@3&,'for a in x[-i:i,-i:i].T],[67])@type(x)(25,'4B',b'kA4mebGG4>D(N4+I0.<E:Ga^;U`WbuwopZ{Y[<J07KB+$.#%aAfO`LSU8UG1!*/SXF',0,3)).argmax()
